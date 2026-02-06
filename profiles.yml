@@ -1,0 +1,28 @@
+dbt_test:
+  target: dev
+  outputs:
+    dev:
+      type: spark
+      method: session
+      schema: dev
+      host: localhost
+
+    prod:
+      type: glue
+      query-comment: dbt_test
+
+      role_arn: "{{ env_var('GLUE_ROLE_ARN') }}"
+      region: "{{ env_var('AWS_REGION', 'eu-west-1') }}"
+
+      workers: 2
+      worker_type: G.1X
+
+      schema: "{{ env_var('GLUE_DATABASE') }}"
+      database: "{{ env_var('GLUE_DATABASE') }}"
+
+      session_provisioning_timeout_in_seconds: 120
+
+      location: "{{ env_var('S3_DATA_LOCATION') }}"
+
+      glue_version: "4.0"
+      datalake_formats: delta
